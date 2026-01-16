@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SinalVIP Futebol</title>
+<meta name="theme-color" content="#0b1220">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#070b14;
+  color:#fff;
+}
+header{
+  background:#0b1220;
+  padding:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+header h1{
+  margin:0;
+  font-size:16px;
+}
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tab{
+  padding:8px 12px;
+  background:#111c33;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:13px;
+}
+.tab.active{
+  background:#00e38c;
+  color:#000;
+}
+.container{
+  padding:14px;
+}
+.card{
+  background:#0f1a2f;
+  padding:14px;
+  border-radius:14px;
+  margin-bottom:12px;
+}
+.match{
+  border-bottom:1px solid #1f2b44;
+  padding-bottom:10px;
+  margin-bottom:10px;
+}
+.match:last-child{border:none}
+.btn{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn-primary{
+  background:#00e38c;
+  color:#000;
+}
+.btn-secondary{
+  background:#1f2b44;
+  color:#fff;
+}
+input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  margin-top:8px;
+}
+.whatsapp{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#25d366;
+  color:#fff;
+  padding:14px;
+  border-radius:50%;
+  font-size:22px;
+  text-decoration:none;
+  z-index:20;
+}
+.footer{
+  text-align:center;
+  font-size:11px;
+  opacity:.6;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚽ SinalVIP Futebol</h1>
+  <div class="tabs">
+    <div class="tab active" data-tab="free">Jogos</div>
+    <div class="tab" data-tab="vip">Sinais VIP</div>
+    <div class="tab" data-tab="viparea">🔒 Seja VIP</div>
+  </div>
+</header>
+
+<div class="container" id="content"></div>
+
+<a class="whatsapp" 
+   href="https://wa.me/5517996534170" 
+   target="_blank">💬</a>
+
+<div class="footer">
+Este aplicativo tem caráter informativo. Não garantimos resultados financeiros.
+</div>
+
+<script>
+const VIP_PASSWORD = "vip1990";
+let tab = "free";
+
+const matches = [
+  {game:"Flamengo x Palmeiras", pick:"Over 2.5", vip:true},
+  {game:"Real Madrid x Barcelona", pick:"Casa vence", vip:true},
+  {game:"PSG x Lyon", pick:"Over 1.5", vip:false},
+  {game:"Manchester City x Chelsea", pick:"Casa vence", vip:true},
+  {game:"Juventus x Milan", pick:"Dupla chance Casa", vip:false}
+];
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    tab=t.dataset.tab;
+    render();
+  }
+});
+
+function isVIP(){
+  return localStorage.getItem("VIP_ACCESS")==="true";
+}
+
+function render(){
+  const c=document.getElementById("content");
+  c.innerHTML="";
+
+  if(tab==="free"){
+    matches.slice(0,2).forEach(m=>{
+      c.innerHTML+=`
+      <div class="card match">
+        <b>${m.game}</b>
+        <p>Sinal: ${m.pick}</p>
+      </div>`;
+    });
+  }
+
+  if(tab==="vip"){
+    if(!isVIP()){
+      c.innerHTML=`
+        <div class="card">
+          <h3>🔒 Conteúdo VIP</h3>
+          <p>Assine para desbloquear todos os sinais.</p>
+        </div>`;
+      return;
+    }
+    matches.forEach(m=>{
+      c.innerHTML+=`
+      <div class="card match">
+        <b>${m.game}</b>
+        <p>Sinal: ${m.pick}</p>
+      </div>`;
+    });
+  }
+
+  if(tab==="viparea"){
+    c.innerHTML=`
+      <div class="card">
+        <h2>🔥 Área VIP</h2>
+        <p>Desbloqueie todos os sinais premium.</p>
+        <h3>R$ 19,90</h3>
+
+        <a href="https://mpago.li/17S2rx1" target="_blank">
+          <button class="btn btn-primary">💳 Assinar VIP</button>
+        </a>
+
+        <hr style="margin:16px 0">
+
+        <h3>🔑 Já é VIP?</h3>
+        <input id="pass" placeholder="Digite a senha VIP">
+        <button class="btn btn-secondary" onclick="unlock()">Desbloquear</button>
+        <p id="msg"></p>
+      </div>`;
+  }
+}
+
+function unlock(){
+  const p=document.getElementById("pass").value;
+  const m=document.getElementById("msg");
+  if(p===VIP_PASSWORD){
+    localStorage.setItem("VIP_ACCESS","true");
+    m.style.color="#00e38c";
+    m.innerText="✅ VIP liberado com sucesso!";
+  }else{
+    m.style.color="red";
+    m.innerText="❌ Senha incorreta";
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
